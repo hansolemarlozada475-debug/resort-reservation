@@ -2,8 +2,10 @@ import {createClient} from '@supabase/supabase-js';
 import {randomBytes} from 'node:crypto';
 import {open} from 'node:fs/promises';
 const url='https://gbhidlaoyvgjzstfigwv.supabase.co';
-const key=process.env.SUPABASE_SERVICE_ROLE_KEY;
-if(!key||process.env.AZURE_PROVISION_CONFIRM!=='gbhidlaoyvgjzstfigwv')throw Error('Set server-only key and explicit project confirmation.');
+const key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
+if(key?.startsWith('sb_publishable_'))throw Error('A publishable key cannot provision Auth users.');
+if(key&&!key.startsWith('sb_secret_')){let claims;try{claims=JSON.parse(Buffer.from(key.split('.')[1],'base64url').toString());}catch{throw Error('Expected a Supabase secret key or legacy service-role JWT.');}if(claims.role!=='service_role'||(claims.ref&&claims.ref!=='gbhidlaoyvgjzstfigwv'))throw Error('Wrong privileged key role or project.');}
+if(!key||process.env.AZURE_PROVISION_CONFIRM!=='gbhidlaoyvgjzstfigwv')throw Error('Set SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY and explicit project confirmation.');
 const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
 const {data:manifest,error}=await db.rpc('demo_provision_manifest');if(error)throw Error(error.message);
 const users=[];for(let page=1;;page++){const {data,error}=await db.auth.admin.listUsers({page,perPage:100});if(error)throw Error(error.message);users.push(...data.users);if(data.users.length<100)break;}

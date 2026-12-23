@@ -1,0 +1,10 @@
+import {createClient} from '@supabase/supabase-js';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+if(!url||!key||!process.env.TEST_CUSTOMER_EMAIL||!process.env.TEST_CUSTOMER_PASSWORD||process.env.ALLOW_TEST_BOOKINGS!=='isolated-project')throw Error('Use an isolated Supabase test project and dedicated customer credentials; this suite creates bookings.');
+const db=createClient(url,key,{auth:{persistSession:false}});
+const login=await db.auth.signInWithPassword({email:process.env.TEST_CUSTOMER_EMAIL,password:process.env.TEST_CUSTOMER_PASSWORD});assert.ifError(login.error);
+const day=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
+for(const rooms of [1,2,3,4]){const start=day(5+rooms*3),end=day(6+rooms*3);const availability=await db.rpc('check_availability',{p_start:start,p_end:end,p_guests:1});assert.ifError(availability.error);const type=availability.data.find(x=>Number(x.available_units)>=rooms);assert.ok(type,'Insufficient test inventory');const args={p_type:type.type_id,p_start:start,p_end:end,p_guests:rooms,p_rooms:rooms,p_method:['gcash','maya','card'][(rooms-1)%3],p_token:randomUUID(),p_name:'Integration Test',p_email:process.env.TEST_CUSTOMER_EMAIL,p_phone:'0000000000'};const first=await db.rpc('book_demo_multi',args);assert.ifError(first.error);const retry=await db.rpc('book_demo_multi',args);assert.ifError(retry.error);assert.equal(first.data,retry.data);const receipt=await db.rpc('my_receipt_details',{p_reservation:first.data});assert.ifError(receipt.error);assert.equal(receipt.data.rooms.length,rooms);assert.equal(receipt.data.guest_count,rooms);const payment=await db.from('payments').select('amount,demo').eq('reservation_id',first.data);assert.ifError(payment.error);assert.equal(payment.data.length,1);assert.equal(payment.data[0].demo,true);assert.equal(Number(payment.data[0].amount),Number(type.nightly_rate)*rooms);console.log('PASS '+rooms+' room booking, duplicate token, receipt and simulated payment');}
+await db.auth.signOut();console.log('Suite completed');

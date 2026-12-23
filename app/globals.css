@@ -2,3 +2,23 @@
 @keyframes azure-enter{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 @keyframes azure-zoom{from{transform:scale(1)}to{transform:scale(1.075)}}
 html{scroll-behavior:smooth}button,a,input,select,textarea{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s,opacity .2s}button:not(:disabled):hover{box-shadow:0 4px 12px #073e4c26;filter:brightness(1.06)}button:disabled{opacity:.55;cursor:not-allowed}:focus-visible{outline:3px solid #ff963f;outline-offset:3px}article{transition:box-shadow .25s,border-color .25s}article:hover{box-shadow:0 8px 24px #073e4c12}article img{transition:transform .45s}article:hover img{transform:scale(1.06)}main h1,main h2,main form,main [role=status]:not(:empty){animation:azure-enter .35s ease-out both}.azure-hero-copy{animation:azure-enter .8s ease-out both}.azure-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s ease-in-out}.azure-slide.is-current{opacity:1;animation:azure-zoom 8s linear both}dialog[open]{animation:azure-enter .25s ease-out both}dialog::backdrop{background:#073e4ccc}.azure-reveal[data-reveal="waiting"]{opacity:0;transform:translateY(24px)}.azure-reveal[data-reveal="visible"]{animation:azure-enter .85s ease-out both}.azure-gallery-photo{animation:azure-enter .45s ease-out both}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.azure-reveal[data-reveal="waiting"]{opacity:1;transform:none}*,*::before,*::after{animation:none!important;transition:none!important;}}
+
+[data-magnetic]{position:relative;display:inline-block;transition:translate .2s,box-shadow .25s,filter .2s}
+[data-interactive-card]{position:relative;transition:translate .28s,box-shadow .28s}
+[data-interactive-card]::after,[data-interactive-hero]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle at var(--px,50%) var(--py,50%),#ffb36b25,transparent 55%)}
+[data-interactive-nav] a:not([data-magnetic]){position:relative;text-decoration:none}
+[data-interactive-nav] a:not([data-magnetic])::after{content:"";position:absolute;bottom:-4px;left:0;right:0;height:2px;background:#ffb36b;transform:scaleX(0);transform-origin:left;transition:transform .22s}
+[data-interactive-nav] a:hover::after,[data-interactive-nav] a:focus-visible::after{transform:scaleX(1)}
+button:not(:disabled):active,[data-magnetic]:active{filter:brightness(.9)}
+tbody tr{transition:background-color .18s}tbody tr:hover,tbody tr:focus-within{background-color:#07536b0a}
+form:focus-within{border-color:#07536b66}
+[role=tab][aria-selected=true],[aria-current=page]{box-shadow:inset 0 -2px #ff963f}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+[data-magnetic][data-pointer-active]{translate:var(--mx,0) var(--my,0);box-shadow:0 6px 20px #ff963f66;filter:brightness(1.06)}
+[data-interactive-card][data-pointer-active]::after,[data-interactive-hero][data-pointer-active]::after{opacity:1}
+[data-interactive-card]:hover{translate:0 -4px;box-shadow:0 16px 36px #073e4c26}
+[data-interactive-card]:hover img{scale:1.025;transition:scale .35s,transform .45s}
+[data-interactive-card]:hover [data-magnetic]{box-shadow:0 4px 14px #ff963f44}
+button:not(:disabled):active{scale:.98}
+}
+@media(prefers-reduced-motion:reduce){[data-magnetic],[data-interactive-card],button{translate:none!important;scale:none!important}[data-interactive-card]::after,[data-interactive-hero]::after{display:none}}
